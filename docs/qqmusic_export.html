@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QQMusic Export</title>
+  <!-- 纯前端生成 Excel (.xlsx) 依赖 SheetJS -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f3f7f4;
+      --surface: #ffffff;
+      --surface-soft: #f8fbf9;
+      --text: #16221b;
+      --muted: #5c6d63;
+      --border: #dce6e0;
+      --accent: #169856;
+      --accent-hover: #117d46;
+      --accent-soft: #e7f6ee;
+      --danger-bg: #fef2f2;
+      --danger-text: #b91c1c;
+      --success-bg: #ecfdf3;
+      --success-text: #166534;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --shadow: 0 8px 24px rgba(15, 39, 26, 0.05);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      background: radial-gradient(circle at top right, #e6f5ec 0%, var(--bg) 42%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1bb467, #127c46);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      box-shadow: 0 6px 14px rgba(22, 152, 86, 0.25);
+      flex-shrink: 0;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.3px;
+    }
+    .header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .input-wrap {
+      flex: 1;
+      min-width: 260px;
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      padding-right: 6px;
+    }
+    .input-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(22, 152, 86, 0.12);
+    }
+    .input-wrap input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      height: 44px;
+      padding: 0 14px;
+      font-size: 14px;
+      outline: none;
+      color: var(--text);
+    }
+    .btn-ghost {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: none;
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ghost:hover {
+      background: #e4ede7;
+      color: var(--text);
+    }
+    input[type="text"].plain-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+      color: var(--text);
+    }
+    input[type="text"].plain-input:focus {
+      border-color: var(--accent);
+    }
+    .btn {
+      height: 46px;
+      padding: 0 20px;
+      border: none;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.08s, opacity 0.15s;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.99); }
+    .btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+    .btn-secondary {
+      height: 38px;
+      padding: 0 14px;
+      font-size: 13px;
+      background: #eef4f0;
+      color: var(--text);
+      border-radius: 9px;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: #dfeae3;
+    }
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .advanced-toggle {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .advanced-toggle:hover { color: var(--text); }
+    .advanced-box {
+      margin-top: 12px;
+      display: none;
+      gap: 10px;
+      flex-direction: column;
+    }
+    .advanced-box.open { display: flex; }
+    .field-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+    .alert {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      word-break: break-word;
+    }
+    .alert.error {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid #fecaca;
+    }
+    .alert.success {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #bbf7d0;
+    }
+    .alert.warn {
+      display: block;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #fde68a;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .meta-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .meta-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .stat-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .filter-input {
+      height: 38px !important;
+      width: 210px !important;
+      font-size: 13px !important;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 470px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      z-index: 1;
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #eff4f1;
+      vertical-align: middle;
+    }
+    tbody tr:hover { background: #f6fbf8; }
+    .col-idx, .col-dur {
+      text-align: center !important;
+      color: var(--muted);
+      width: 68px;
+      font-variant-numeric: tabular-nums;
+    }
+    .col-link { width: 80px; text-align: center !important; }
+    a.song-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    a.song-link:hover { text-decoration: underline; }
+    .empty {
+      text-align: center;
+      padding: 56px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    @media (max-width: 640px) {
+      .header { align-items: flex-start; }
+      .btn-primary { width: 100%; }
+      .filter-input { width: 100% !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">♫</div>
+        <div>
+          <h1 data-i18n="appTitle"></h1>
+          <p data-i18n="appSubtitle"></p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="badge" data-i18n="badge"></div>
+        <div class="lang-switch">
+          <button class="lang-btn" data-lang="zh" id="langZhBtn">中文</button>
+          <button class="lang-btn" data-lang="en" id="langEnBtn">EN</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="input-row">
+        <div class="input-wrap">
+          <input id="urlInput" type="text" />
+          <button class="btn-ghost" id="pasteBtn" type="button"></button>
+        </div>
+        <button id="fetchBtn" class="btn btn-primary" type="button"></button>
+      </div>
+      <div class="advanced-toggle" id="advancedToggle"></div>
+      <div class="advanced-box" id="advancedBox">
+        <div>
+          <label class="field-label" for="proxyInput" data-i18n="proxyLabel"></label>
+          <input id="proxyInput" class="plain-input" type="text" />
+        </div>
+        <div>
+          <label class="field-label" for="cookieInput" data-i18n="cookieLabel"></label>
+          <input id="cookieInput" class="plain-input" type="text" />
+        </div>
+      </div>
+    </div>
+
+    <div id="alertBox" class="alert"></div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="meta-group" id="playlistMeta"></div>
+        <div class="toolbar-actions">
+          <input id="filterInput" class="plain-input filter-input" type="text" disabled />
+          <button id="exportXlsxBtn" class="btn btn-secondary" type="button" disabled></button>
+          <button id="exportTxtBtn" class="btn btn-secondary" type="button" disabled></button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-idx" data-i18n="colIdx"></th>
+              <th data-i18n="colTitle"></th>
+              <th data-i18n="colArtist"></th>
+              <th data-i18n="colAlbum"></th>
+              <th class="col-dur" data-i18n="colDuration"></th>
+              <th class="col-link" data-i18n="colLink"></th>
+            </tr>
+          </thead>
+          <tbody id="songTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 部署至 GitHub Pages 时，可将下方填入你的 Cloudflare Worker 域名以实现访客免配置使用：
+    const DEFAULT_PROXY_URL = "";
+
+    const I18N = {
+      zh: {
+        htmlLang: "zh-CN",
+        docTitle: "QQMusic Export — 歌单明细导出",
+        appTitle: "QQMusic Export",
+        appSubtitle: "GitHub Pages 纯静态网页版，浏览器本地生成 Excel (.xlsx) 与 GoMusic 格式 TXT",
+        badge: "GitHub Pages",
+        urlPlaceholder: "粘贴 QQ 音乐歌单链接或纯数字歌单 ID（如 9675313251）...",
+        pasteBtn: "粘贴",
+        fetchBtn: "解析歌单",
+        fetchingBtn: "解析中...",
+        advancedToggle: "+ 接口与高级设置（首次部署需填写代理地址）",
+        proxyLabel: "代理接口地址（Cloudflare Worker 或后端 API 根地址，自动记住在本地浏览器）：",
+        proxyPlaceholder: "例如 https://qqmusic-export.yourname.workers.dev",
+        cookieLabel: "Cookie（可选，仅私有歌单或接口受限时填写）：",
+        cookiePlaceholder: "可选：留空即可",
+        noPlaylist: "尚未加载歌单",
+        filterPlaceholder: "筛选歌名 / 歌手 / 专辑...",
+        exportXlsx: "导出 Excel (.xlsx)",
+        exportTxt: "导出 TXT (.txt)",
+        colIdx: "序号",
+        colTitle: "歌名",
+        colArtist: "歌手",
+        colAlbum: "专辑",
+        colDuration: "时长",
+        colLink: "详情",
+        viewLink: "查看",
+        emptyInitial: "输入歌单链接并配置好代理地址后，点击「解析歌单」即可预览并导出",
+        emptyFiltered: "没有匹配的歌曲记录",
+        errNoUrl: "请先输入或粘贴 QQ 音乐歌单链接！",
+        errBadId: "无法从输入中识别出有效的歌单 ID，请检查链接格式。",
+        errNoProxy: "由于浏览器跨域限制，GitHub Pages 纯静态页面无法直接请求 QQ 音乐接口。请先部署配套的 qq_music_proxy_worker.js 并将地址填在上方。",
+        errRequest: "请求失败，请检查代理地址与网络连接",
+        errXlsxLib: "Excel 导出库加载失败，请检查网络是否可访问 CDN。",
+        savedBrowser: "已生成并触发下载：{file}（按 Ctrl+J 或前往浏览器“下载”文件夹查看）",
+        countPill: "共 {n} 首",
+        filteredPill: "筛选 {n} 首",
+        idPill: "ID: {id}",
+        excelHeaders: ["序号", "歌名", "歌手", "专辑", "时长", "歌曲链接"],
+        sheetFallback: "歌单明细",
+      },
+      en: {
+        htmlLang: "en",
+        docTitle: "QQMusic Export",
+        appTitle: "QQMusic Export",
+        appSubtitle: "Static web app for GitHub Pages — generates Excel (.xlsx) and GoMusic-ready TXT in browser",
+        badge: "GitHub Pages",
+        urlPlaceholder: "Paste QQ Music playlist URL or numeric ID (e.g. 9675313251)...",
+        pasteBtn: "Paste",
+        fetchBtn: "Fetch Playlist",
+        fetchingBtn: "Fetching...",
+        advancedToggle: "+ Proxy & Advanced Settings (proxy URL required for static hosting)",
+        proxyLabel: "Proxy API URL (Cloudflare Worker or backend base URL, saved locally):",
+        proxyPlaceholder: "e.g. https://qqmusic-export.yourname.workers.dev",
+        cookieLabel: "Cookie (optional; only needed for private or restricted playlists):",
+        cookiePlaceholder: "Optional — leave blank for public playlists",
+        noPlaylist: "No playlist loaded",
+        filterPlaceholder: "Filter title / artist / album...",
+        exportXlsx: "Export Excel (.xlsx)",
+        exportTxt: "Export TXT (.txt)",
+        colIdx: "#",
+        colTitle: "Title",
+        colArtist: "Artist",
+        colAlbum: "Album",
+        colDuration: "Duration",
+        colLink: "Link",
+        viewLink: "Open",
+        emptyInitial: "Paste a playlist URL and proxy URL above, then click \"Fetch Playlist\"",
+        emptyFiltered: "No matching tracks found",
+        errNoUrl: "Please enter or paste a QQ Music playlist URL or ID first.",
+        errBadId: "Could not extract a valid playlist ID from your input.",
+        errNoProxy: "Due to browser CORS limits, static pages need a proxy endpoint. Deploy qq_music_proxy_worker.js to Cloudflare Workers and paste its URL above.",
+        errRequest: "Request failed. Please check the proxy URL and network connection.",
+        errXlsxLib: "Failed to load SheetJS library from CDN. Please check your connection.",
+        savedBrowser: "Download started: {file} (check your browser's Downloads folder or press Ctrl+J)",
+        countPill: "{n} tracks",
+        filteredPill: "{n} shown",
+        idPill: "ID: {id}",
+        excelHeaders: ["#", "Title", "Artist", "Album", "Duration", "Link"],
+        sheetFallback: "Playlist",
+      },
+    };
+
+    const urlInput = document.getElementById("urlInput");
+    const pasteBtn = document.getElementById("pasteBtn");
+    const proxyInput = document.getElementById("proxyInput");
+    const cookieInput = document.getElementById("cookieInput");
+    const fetchBtn = document.getElementById("fetchBtn");
+    const exportXlsxBtn = document.getElementById("exportXlsxBtn");
+    const exportTxtBtn = document.getElementById("exportTxtBtn");
+    const filterInput = document.getElementById("filterInput");
+    const playlistMeta = document.getElementById("playlistMeta");
+    const songTbody = document.getElementById("songTbody");
+    const alertBox = document.getElementById("alertBox");
+    const advancedToggle = document.getElementById("advancedToggle");
+    const advancedBox = document.getElementById("advancedBox");
+    const langZhBtn = document.getElementById("langZhBtn");
+    const langEnBtn = document.getElementById("langEnBtn");
+
+    let currentLang = localStorage.getItem("qqmusic_export_lang") || ((navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en");
+    let isFetching = false;
+    let currentData = { title: "", playlist_id: "", songs: [] };
+
+    const savedProxy = localStorage.getItem("qqmusic_export_proxy_url") || DEFAULT_PROXY_URL;
+    proxyInput.value = savedProxy;
+    if (!savedProxy) advancedBox.classList.add("open");
+
+    function t(key, vars = {}) {
+      let str = (I18N[currentLang] && I18N[currentLang][key]) || I18N.zh[key] || key;
+      if (typeof str === "string") {
+        for (const [k, v] of Object.entries(vars)) {
+          str = str.replace(`{${k}}`, v);
+        }
+      }
+      return str;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showNotice(msg, type = "error") {
+      alertBox.textContent = msg;
+      alertBox.className = `alert ${type}`;
+    }
+
+    function clearNotice() {
+      alertBox.textContent = "";
+      alertBox.className = "alert";
+    }
+
+    function extractPlaylistId(input) {
+      const text = input.trim();
+      if (/^\d+$/.test(text)) return text;
+      try {
+        const u = new URL(text);
+        const id = u.searchParams.get("id");
+        if (id && /^\d+$/.test(id.trim())) return id.trim();
+      } catch (_) {}
+      const match = text.match(/\/playlist\/(\d+)/);
+      if (match) return match[1];
+      throw new Error(t("errBadId"));
+    }
+
+    function renderMeta(shownCount = null) {
+      if (!currentData.songs.length) {
+        playlistMeta.innerHTML = `<span class="meta-title" style="color:var(--muted);font-weight:500;">${escapeHtml(t("noPlaylist"))}</span>`;
+        return;
+      }
+      const pills = [
+        `<span class="meta-title">${escapeHtml(currentData.title)}</span>`,
+        `<span class="stat-pill">${escapeHtml(t("countPill", { n: currentData.count }))}</span>`,
+        `<span class="stat-pill" style="background:#eef3f0;color:var(--muted);">${escapeHtml(t("idPill", { id: currentData.playlist_id }))}</span>`,
+      ];
+      if (shownCount !== null && shownCount !== currentData.count) {
+        pills.push(`<span class="stat-pill">${escapeHtml(t("filteredPill", { n: shownCount }))}</span>`);
+      }
+      playlistMeta.innerHTML = pills.join("");
+    }
+
+    function renderTable(songs, isFiltered = false) {
+      if (!songs.length) {
+        const msg = currentData.songs.length || isFiltered ? t("emptyFiltered") : t("emptyInitial");
+        songTbody.innerHTML = `<tr><td colspan="6" class="empty">${escapeHtml(msg)}</td></tr>`;
+        return;
+      }
+      songTbody.innerHTML = songs.map((s, idx) => `
+        <tr>
+          <td class="col-idx">${idx + 1}</td>
+          <td><strong>${escapeHtml(s.name)}</strong></td>
+          <td>${escapeHtml(s.artist)}</td>
+          <td>${escapeHtml(s.album)}</td>
+          <td class="col-dur">${escapeHtml(s.duration)}</td>
+          <td class="col-link">${s.url ? `<a class="song-link" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(t("viewLink"))}</a>` : "-"}</td>
+        </tr>
+      `).join("");
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem("qqmusic_export_lang", lang);
+      document.documentElement.lang = t("htmlLang");
+      document.title = t("docTitle");
+
+      langZhBtn.classList.toggle("active", lang === "zh");
+      langEnBtn.classList.toggle("active", lang === "en");
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        el.textContent = t(el.getAttribute("data-i18n"));
+      });
+
+      urlInput.placeholder = t("urlPlaceholder");
+      pasteBtn.textContent = t("pasteBtn");
+      if (!isFetching) fetchBtn.textContent = t("fetchBtn");
+      advancedToggle.textContent = t("advancedToggle");
+      proxyInput.placeholder = t("proxyPlaceholder");
+      cookieInput.placeholder = t("cookiePlaceholder");
+      filterInput.placeholder = t("filterPlaceholder");
+      exportXlsxBtn.textContent = t("exportXlsx");
+      exportTxtBtn.textContent = t("exportTxt");
+
+      applyFilter();
+    }
+
+    function applyFilter() {
+      const kw = filterInput.value.trim().toLowerCase();
+      if (!kw) {
+        renderMeta(null);
+        renderTable(currentData.songs, false);
+        return;
+      }
+      const filtered = currentData.songs.filter(s =>
+        (s.name || "").toLowerCase().includes(kw) ||
+        (s.artist || "").toLowerCase().includes(kw) ||
+        (s.album || "").toLowerCase().includes(kw)
+      );
+      renderMeta(filtered.length);
+      renderTable(filtered, true);
+    }
+
+    async function safeReadJson(res) {
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        throw new Error(`HTTP ${res.status}: ${text.slice(0, 120) || "Unexpected response"}`);
+      }
+    }
+
+    langZhBtn.addEventListener("click", () => applyLanguage("zh"));
+    langEnBtn.addEventListener("click", () => applyLanguage("en"));
+    advancedToggle.addEventListener("click", () => advancedBox.classList.toggle("open"));
+    filterInput.addEventListener("input", applyFilter);
+    proxyInput.addEventListener("change", () => {
+      localStorage.setItem("qqmusic_export_proxy_url", proxyInput.value.trim().replace(/\/+$/, ""));
+    });
+
+    pasteBtn.addEventListener("click", async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) urlInput.value = text.trim();
+      } catch (_) {
+        urlInput.focus();
+      }
+    });
+
+    urlInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") fetchBtn.click();
+    });
+
+    fetchBtn.addEventListener("click", async () => {
+      const rawUrl = urlInput.value.trim();
+      const proxyUrl = proxyInput.value.trim().replace(/\/+$/, "");
+
+      if (!rawUrl) {
+        showNotice(t("errNoUrl"), "error");
+        return;
+      }
+      if (!proxyUrl) {
+        advancedBox.classList.add("open");
+        showNotice(t("errNoProxy"), "warn");
+        return;
+      }
+
+      localStorage.setItem("qqmusic_export_proxy_url", proxyUrl);
+      clearNotice();
+      isFetching = true;
+      fetchBtn.disabled = true;
+      fetchBtn.innerHTML = `<span class="spinner"></span>${escapeHtml(t("fetchingBtn"))}`;
+      exportXlsxBtn.disabled = true;
+      exportTxtBtn.disabled = true;
+
+      try {
+        const playlistId = extractPlaylistId(rawUrl);
+        const res = await fetch(`${proxyUrl}/api/fetch`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url: playlistId,
+            cookie: cookieInput.value.trim(),
+            lang: currentLang,
+          }),
+        });
+        const data = await safeReadJson(res);
+        if (!res.ok) throw new Error(data.error || t("errRequest"));
+
+        currentData = data;
+        filterInput.value = "";
+        filterInput.disabled = false;
+        const hasSongs = data.count > 0;
+        exportXlsxBtn.disabled = !hasSongs;
+        exportTxtBtn.disabled = !hasSongs;
+        applyFilter();
+      } catch (err) {
+        showNotice(err.message || t("errRequest"), "error");
+      } finally {
+        isFetching = false;
+        fetchBtn.disabled = false;
+        fetchBtn.textContent = t("fetchBtn");
+      }
+    });
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    exportTxtBtn.addEventListener("click", () => {
+      if (!currentData.songs.length) return;
+      const lines = currentData.songs
+        .map(s => {
+          const name = (s.name || "").trim();
+          const artist = (s.artist || "").trim();
+          if (!name) return "";
+          return artist ? `${name} - ${artist}` : name;
+        })
+        .filter(Boolean);
+
+      const content = lines.join("\n") + (lines.length ? "\n" : "");
+      const safeBase = (currentData.title || "qqmusic_export").replace(/[\\/*?:"<>|]/g, "_");
+      const filename = `${safeBase}.txt`;
+      triggerDownload(new Blob([content], { type: "text/plain;charset=utf-8" }), filename);
+      showNotice(t("savedBrowser", { file: filename }), "success");
+    });
+
+    exportXlsxBtn.addEventListener("click", () => {
+      if (!currentData.songs.length) return;
+      if (typeof XLSX === "undefined") {
+        showNotice(t("errXlsxLib"), "error");
+        return;
+      }
+
+      const headers = t("excelHeaders");
+      const rows = [
+        headers,
+        ...currentData.songs.map((s, idx) => [
+          idx + 1,
+          s.name || "",
+          s.artist || "",
+          s.album || "",
+          s.duration || "",
+          s.url || "",
+        ]),
+      ];
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws["!cols"] = [
+        { wch: 8 },
+        { wch: 32 },
+        { wch: 24 },
+        { wch: 28 },
+        { wch: 10 },
+        { wch: 46 },
+      ];
+      const safeSheet = (currentData.title || t("sheetFallback")).replace(/[\\/*?:\[\]]/g, "_").slice(0, 31) || t("sheetFallback");
+      XLSX.utils.book_append_sheet(wb, ws, safeSheet);
+
+      const safeBase = (currentData.title || "qqmusic_export").replace(/[\\/*?:"<>|]/g, "_");
+      const filename = `${safeBase}.xlsx`;
+      XLSX.writeFile(wb, filename);
+      showNotice(t("savedBrowser", { file: filename }), "success");
+    });
+
+    applyLanguage(currentLang);
+  </script>
+</body>
+</html>
