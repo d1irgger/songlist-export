@@ -445,7 +445,7 @@
         appTitle: "QQMusic Export",
         appSubtitle: "GitHub Pages 纯静态网页版，浏览器本地生成 Excel (.xlsx) 与 GoMusic 格式 TXT",
         badge: "GitHub Pages",
-        urlPlaceholder: "粘贴歌单链接：QQ音乐 / 网易云 / 酷狗（也可用 netease:24381616 这类「平台:ID」）...",
+        urlPlaceholder: "粘贴歌单链接：QQ音乐 / 网易云（也可用 netease:24381616 这类「平台:ID」）...",
         pasteBtn: "粘贴",
         fetchBtn: "解析歌单",
         fetchingBtn: "解析中...",
@@ -463,7 +463,7 @@
         colDuration: "时长",
         colLink: "详情",
         viewLink: "查看",
-        emptyInitial: "粘贴 QQ 音乐 / 网易云 / 酷狗 的歌单链接，点击「解析歌单」即可预览并导出",
+        emptyInitial: "粘贴 QQ 音乐 / 网易云 的歌单链接，点击「解析歌单」即可预览并导出",
         emptyFiltered: "没有匹配的歌曲记录",
         errNoUrl: "请先输入或粘贴歌单链接！",
         errBadId: "无法从输入中识别出歌单 ID，请粘贴完整链接，或使用「平台:ID」（如 netease:24381616）。",
@@ -483,7 +483,7 @@
         appTitle: "QQMusic Export",
         appSubtitle: "Static web app for GitHub Pages — generates Excel (.xlsx) and GoMusic-ready TXT in browser",
         badge: "GitHub Pages",
-        urlPlaceholder: "Paste a playlist link: QQ Music / NetEase / Kugou (or netease:24381616)...",
+        urlPlaceholder: "Paste a playlist link: QQ Music / NetEase (or netease:24381616)...",
         pasteBtn: "Paste",
         fetchBtn: "Fetch Playlist",
         fetchingBtn: "Fetching...",
@@ -501,7 +501,7 @@
         colDuration: "Duration",
         colLink: "Link",
         viewLink: "Open",
-        emptyInitial: "Paste a QQ Music / NetEase / Kugou playlist link, then click \"Fetch Playlist\"",
+        emptyInitial: "Paste a QQ Music or NetEase playlist link, then click \"Fetch Playlist\"",
         emptyFiltered: "No matching tracks found",
         errNoUrl: "Please enter or paste a playlist link first.",
         errBadId: "Could not extract a playlist ID. Paste the full link, or use \"platform:id\" (e.g. netease:24381616).",
@@ -569,18 +569,17 @@
       alertBox.className = "alert";
     }
 
-    // 支持三个平台：qq / netease / kugou
+    // 支持两个平台：qq / netease
     function detectPlatform(input) {
       const raw = String(input || "").trim();
       const lower = raw.toLowerCase();
 
-      // 显式写法：netease:24381616、kugou:1234567、qq:9675313251
-      const prefixed = lower.match(/^(qqmusic|qq|netease|163|wyy|kugou|kg)\s*[:：]\s*(.+)$/);
+      // 显式写法：netease:24381616、qq:9675313251
+      const prefixed = lower.match(/^(qqmusic|qq|netease|163|wyy)\s*[:：]\s*(.+)$/);
       if (prefixed) {
         const alias = {
           qqmusic: "qq", qq: "qq",
           netease: "netease", "163": "netease", wyy: "netease",
-          kugou: "kugou", kg: "kugou",
         };
         const platform = alias[prefixed[1]];
         return { platform, id: extractId(prefixed[2].trim(), platform) };
@@ -588,7 +587,6 @@
 
       let platform = "qq";
       if (lower.includes("music.163.com") || lower.includes("163cn.tv")) platform = "netease";
-      else if (lower.includes("kugou.com")) platform = "kugou";
 
       return { platform, id: extractId(raw, platform) };
     }
@@ -600,7 +598,6 @@
       const patterns = {
         qq: [/[?&](?:disstid|id)=(\d+)/i, /\/playlist\/(\d+)/i],
         netease: [/[?&#]id=(\d+)/i, /\/playlist\/(\d+)/i],
-        kugou: [/[?&]specialid=(\d+)/i, /\/special\/single\/(\d+)/i, /\/(\d+)\.html/i],
       }[platform] || [];
 
       for (const re of patterns) {
@@ -615,8 +612,8 @@
     }
 
     function platformLabel(platform) {
-      const zh = { qq: "QQ音乐", netease: "网易云", kugou: "酷狗" };
-      const en = { qq: "QQ Music", netease: "NetEase", kugou: "Kugou" };
+      const zh = { qq: "QQ音乐", netease: "网易云" };
+      const en = { qq: "QQ Music", netease: "NetEase" };
       return (currentLang === "zh" ? zh : en)[platform] || "";
     }
 
