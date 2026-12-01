@@ -97,10 +97,6 @@ py core/qqmusic_export.py
 
 - **私有或版权受限的歌单需要 Cookie**。未登录时可能只返回部分曲目甚至直接失败，可在「+ 高级设置」里填入浏览器登录后的 Cookie 再试。
 
-- **网页版必须依赖跨域代理**。`docs/` 版本需要先把 `qq_music_proxy_worker.js` 部署到 Cloudflare Workers（免费额度每天 10 万次请求），否则无法解析；本地 Python 版（`desktop/`、`core/`）不需要代理。
-
-- **上游接口没有官方文档，随时可能失效**。QQ 音乐与网易云改版后接口可能变更，报错信息里会带上 HTTP 状态码，便于定位。
-
 - **Excel 导出依赖外部 CDN**。SheetJS 从 `cdn.sheetjs.com` 加载，网络受限时会提示“导出库加载失败”，此时可改用 TXT 导出。
 
 - **仅导出文本元数据**。不含音频、不下载歌曲、不涉及 DRM，导出的链接是平台网页地址。
