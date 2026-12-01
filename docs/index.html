@@ -398,10 +398,6 @@
       <div class="advanced-toggle" id="advancedToggle"></div>
       <div class="advanced-box" id="advancedBox">
         <div>
-          <label class="field-label" for="proxyInput" data-i18n="proxyLabel"></label>
-          <input id="proxyInput" class="plain-input" type="text" />
-        </div>
-        <div>
           <label class="field-label" for="cookieInput" data-i18n="cookieLabel"></label>
           <input id="cookieInput" class="plain-input" type="text" />
         </div>
@@ -439,8 +435,8 @@
   </div>
 
   <script>
-    // 部署至 GitHub Pages 时，可将下方填入你的 Cloudflare Worker 域名以实现访客免配置使用：
-    const DEFAULT_PROXY_URL = "https://qqmusic-export-proxy.3358763584.workers.dev/";
+    // 代理服务地址（Cloudflare Worker）。只需改这一行，访客无需任何配置。
+    const DEFAULT_PROXY_URL = "https://qqmusic-export-proxy.3358763584.workers.dev";
 
     const I18N = {
       zh: {
@@ -453,9 +449,7 @@
         pasteBtn: "粘贴",
         fetchBtn: "解析歌单",
         fetchingBtn: "解析中...",
-        advancedToggle: "+ 接口与高级设置（首次部署需填写代理地址）",
-        proxyLabel: "代理接口地址（Cloudflare Worker 或后端 API 根地址，自动记住在本地浏览器）：",
-        proxyPlaceholder: "例如 https://qqmusic-export.yourname.workers.dev",
+        advancedToggle: "+ 高级设置（私有歌单可填 Cookie）",
         cookieLabel: "Cookie（可选，仅私有歌单或接口受限时填写）：",
         cookiePlaceholder: "可选：留空即可",
         noPlaylist: "尚未加载歌单",
@@ -469,11 +463,11 @@
         colDuration: "时长",
         colLink: "详情",
         viewLink: "查看",
-        emptyInitial: "输入歌单链接并配置好代理地址后，点击「解析歌单」即可预览并导出",
+        emptyInitial: "粘贴歌单链接后，点击「解析歌单」即可预览并导出",
         emptyFiltered: "没有匹配的歌曲记录",
         errNoUrl: "请先输入或粘贴 QQ 音乐歌单链接！",
         errBadId: "无法从输入中识别出有效的歌单 ID，请检查链接格式。",
-        errNoProxy: "由于浏览器跨域限制，GitHub Pages 纯静态页面无法直接请求 QQ 音乐接口。请先部署配套的 qq_music_proxy_worker.js 并将地址填在上方。",
+        errNoProxy: "站点尚未配置代理服务（DEFAULT_PROXY_URL 为空），暂时无法解析歌单。",
         errRequest: "请求失败，请检查代理地址与网络连接",
         errXlsxLib: "Excel 导出库加载失败，请检查网络是否可访问 CDN。",
         savedBrowser: "已生成并触发下载：{file}（按 Ctrl+J 或前往浏览器“下载”文件夹查看）",
@@ -493,9 +487,7 @@
         pasteBtn: "Paste",
         fetchBtn: "Fetch Playlist",
         fetchingBtn: "Fetching...",
-        advancedToggle: "+ Proxy & Advanced Settings (proxy URL required for static hosting)",
-        proxyLabel: "Proxy API URL (Cloudflare Worker or backend base URL, saved locally):",
-        proxyPlaceholder: "e.g. https://qqmusic-export.yourname.workers.dev",
+        advancedToggle: "+ Advanced Settings (optional Cookie for private playlists)",
         cookieLabel: "Cookie (optional; only needed for private or restricted playlists):",
         cookiePlaceholder: "Optional — leave blank for public playlists",
         noPlaylist: "No playlist loaded",
@@ -509,11 +501,11 @@
         colDuration: "Duration",
         colLink: "Link",
         viewLink: "Open",
-        emptyInitial: "Paste a playlist URL and proxy URL above, then click \"Fetch Playlist\"",
+        emptyInitial: "Paste a playlist URL above, then click \"Fetch Playlist\"",
         emptyFiltered: "No matching tracks found",
         errNoUrl: "Please enter or paste a QQ Music playlist URL or ID first.",
         errBadId: "Could not extract a valid playlist ID from your input.",
-        errNoProxy: "Due to browser CORS limits, static pages need a proxy endpoint. Deploy qq_music_proxy_worker.js to Cloudflare Workers and paste its URL above.",
+        errNoProxy: "This site has no proxy configured (DEFAULT_PROXY_URL is empty), so playlists cannot be fetched.",
         errRequest: "Request failed. Please check the proxy URL and network connection.",
         errXlsxLib: "Failed to load SheetJS library from CDN. Please check your connection.",
         savedBrowser: "Download started: {file} (check your browser's Downloads folder or press Ctrl+J)",
@@ -527,7 +519,6 @@
 
     const urlInput = document.getElementById("urlInput");
     const pasteBtn = document.getElementById("pasteBtn");
-    const proxyInput = document.getElementById("proxyInput");
     const cookieInput = document.getElementById("cookieInput");
     const fetchBtn = document.getElementById("fetchBtn");
     const exportXlsxBtn = document.getElementById("exportXlsxBtn");
@@ -545,9 +536,10 @@
     let isFetching = false;
     let currentData = { title: "", playlist_id: "", songs: [] };
 
-    const savedProxy = localStorage.getItem("qqmusic_export_proxy_url") || DEFAULT_PROXY_URL;
-    proxyInput.value = savedProxy;
-    if (!savedProxy) advancedBox.classList.add("open");
+    const PROXY_URL = String(DEFAULT_PROXY_URL || "").replace(/\/+$/, "");
+    // 清掉旧版本留在浏览器里的代理地址，避免它覆盖页面内置的地址
+    localStorage.removeItem("qqmusic_export_proxy_url");
+    if (!PROXY_URL) advancedBox.classList.add("open");
 
     function t(key, vars = {}) {
       let str = (I18N[currentLang] && I18N[currentLang][key]) || I18N.zh[key] || key;
@@ -641,7 +633,6 @@
       pasteBtn.textContent = t("pasteBtn");
       if (!isFetching) fetchBtn.textContent = t("fetchBtn");
       advancedToggle.textContent = t("advancedToggle");
-      proxyInput.placeholder = t("proxyPlaceholder");
       cookieInput.placeholder = t("cookiePlaceholder");
       filterInput.placeholder = t("filterPlaceholder");
       exportXlsxBtn.textContent = t("exportXlsx");
@@ -679,9 +670,6 @@
     langEnBtn.addEventListener("click", () => applyLanguage("en"));
     advancedToggle.addEventListener("click", () => advancedBox.classList.toggle("open"));
     filterInput.addEventListener("input", applyFilter);
-    proxyInput.addEventListener("change", () => {
-      localStorage.setItem("qqmusic_export_proxy_url", proxyInput.value.trim().replace(/\/+$/, ""));
-    });
 
     pasteBtn.addEventListener("click", async () => {
       try {
@@ -698,19 +686,17 @@
 
     fetchBtn.addEventListener("click", async () => {
       const rawUrl = urlInput.value.trim();
-      const proxyUrl = proxyInput.value.trim().replace(/\/+$/, "");
+      const proxyUrl = PROXY_URL;
 
       if (!rawUrl) {
         showNotice(t("errNoUrl"), "error");
         return;
       }
       if (!proxyUrl) {
-        advancedBox.classList.add("open");
         showNotice(t("errNoProxy"), "warn");
         return;
       }
 
-      localStorage.setItem("qqmusic_export_proxy_url", proxyUrl);
       clearNotice();
       isFetching = true;
       fetchBtn.disabled = true;
