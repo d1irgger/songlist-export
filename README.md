@@ -31,7 +31,7 @@
 >
 > QQ 音乐网页端默认仅渲染歌单前 **10–100 首**曲目，并强制引导下载客户端查看完整列表。本项目通过直连底层分页元数据接口，无需安装客户端即可完整拉取数百首乃至上千首长歌单明细。
 
-- **双平台解析** — 支持 QQ 音乐与网易云音乐的歌单链接（手机分享链接、网页链接或歌单 ID 均可），自动识别平台，也支持 `netease:ID` 这类显式写法。
+- **双平台解析（仅网页版）** — 支持 QQ 音乐与网易云音乐的歌单链接（手机分享链接、网页链接或歌单 ID 均可），自动识别平台，也支持 `netease:ID` 这类显式写法。该能力只在 `docs/` 网页版实现。
 
 - **在线即用，零门槛访问** — 优先推荐使用托管于 GitHub Pages 的纯静态网页版：[https://d1irgger.github.io/qqmusic-export/](https://d1irgger.github.io/qqmusic-export/)，桌面与移动端浏览器打开即用。
 
@@ -59,14 +59,16 @@
 
 ## 版本架构与本地运行
 
-| 目录 | 版本定位 | 核心文件 | 适用场景 |
+| 目录 | 版本定位 | 核心文件 | 平台支持 / 适用场景 |
 | :--- | :--- | :--- | :--- |
-| [docs/](docs/) | **网页部署版（推荐）** | `index.html`、`qq_music_proxy_worker.js` | GitHub Pages 纯静态前端 + Cloudflare Worker 代理，免安装即用 |
-| [desktop/](desktop/) | **现代化界面版** | `qqmusic_export_app.py` | Python 后端 + 现代化 Web UI（支持 `pywebview` 独立桌面窗口） |
-| [core/](core/) | **核心源代码版** | `qqmusic_export.py` | 轻量核心源码 + Tkinter 经典桌面界面 + 命令行自动化 |
+| [docs/](docs/) | **网页部署版（推荐，持续维护）** | `index.html`、`qq_music_proxy_worker.js` | **QQ 音乐 + 网易云音乐**；GitHub Pages 纯静态前端 + Cloudflare Worker 代理，免安装即用 |
+| [desktop/](desktop/) | **现代化界面版（早期技术调试版）** | `qqmusic_export_app.py` | **仅支持 QQ 音乐**；Python 后端 + Web UI（支持 `pywebview` 桌面窗口），本地运行无需代理 |
+| [core/](core/) | **核心源代码版（早期技术调试版）** | `qqmusic_export.py` | **仅支持 QQ 音乐**；轻量核心源码 + Tkinter 经典桌面界面 + 命令行自动化 |
+
+> **注意**：**网易云音乐解析只在本仓库的网页版（`docs/`）中实现**。`desktop/` 与 `core/` 是两个早期的技术调试版本，代码与界面都比较旧，**只支持 QQ 音乐**，后续的新功能（多平台、双语界面、筛选等）都只在网页版迭代。想用网易云请直接用在线网页版。
 
 <details>
-<summary>展开查看：本地 Python 环境运行指令</summary>
+<summary>展开查看：本地 Python 环境运行指令（仅 QQ 音乐）</summary>
 
 ```bash
 # 1. 安装核心依赖
