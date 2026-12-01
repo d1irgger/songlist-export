@@ -1,11 +1,11 @@
 /**
- * QQMusic Export — Cloudflare Worker 跨域代理（多平台版）
+ * QQMusic Export — Cloudflare Worker 跨域代理
  *
- * 支持平台：QQ 音乐 / 网易云音乐 / 酷狗音乐
+ * 支持平台：QQ 音乐 / 网易云音乐
  *
  * 接口约定（与 docs/index.html 前端一致）：
  *   POST /api/fetch
- *   body: { "url": "<歌单ID或链接>", "platform": "qq|netease|kugou", "cookie": "<可选>", "lang": "zh|en" }
+ *   body: { "url": "<歌单ID或链接>", "platform": "qq|netease", "cookie": "<可选>", "lang": "zh|en" }
  *   返回: { "title": "...", "playlist_id": "...", "platform": "netease", "count": 123,
  *           "songs": [{ "name","artist","album","duration","url" }] }
  *
@@ -26,13 +26,10 @@ const CORS_HEADERS = {
 // QQ 音乐：每页 50 首，最多 40 页（免费计划单次最多 50 个子请求）
 const QQ_PAGE_SIZE = 50;
 const QQ_MAX_PAGES = 40;
-// 酷狗：每页 300 首，最多 10 页
-const KG_PAGE_SIZE = 300;
-const KG_MAX_PAGES = 10;
 // 网易云：详情接口每批 500 个 id
 const NE_CHUNK = 500;
 
-const PLATFORM_NAMES = { qq: 'QQ 音乐', netease: '网易云', kugou: '酷狗' };
+const PLATFORM_NAMES = { qq: 'QQ 音乐', netease: '网易云' };
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -72,8 +69,6 @@ const PLATFORM_ALIAS = {
   netease: 'netease',
   '163': 'netease',
   wyy: 'netease',
-  kugou: 'kugou',
-  kg: 'kugou',
 };
 
 function extractId(raw, platform) {
@@ -84,7 +79,6 @@ function extractId(raw, platform) {
     {
       qq: [/[?&](?:disstid|id)=(\d+)/i, /\/playlist\/(\d+)/i],
       netease: [/[?&#]id=(\d+)/i, /\/playlist\/(\d+)/i],
-      kugou: [/[?&]specialid=(\d+)/i, /\/special\/single\/(\d+)/i, /\/(\d+)\.html/i],
     }[platform] || [];
 
   for (const re of patterns) {
@@ -102,7 +96,7 @@ function detectPlatform(raw) {
   const text = String(raw || '').trim();
   const lower = text.toLowerCase();
 
-  const prefixed = lower.match(/^(qqmusic|qq|netease|163|wyy|kugou|kg)\s*[:：]\s*(.+)$/);
+  const prefixed = lower.match(/^(qqmusic|qq|netease|163|wyy)\s*[:：]\s*(.+)$/);
   if (prefixed) {
     const platform = PLATFORM_ALIAS[prefixed[1]];
     return { platform, id: extractId(prefixed[2].trim(), platform) };
@@ -110,7 +104,6 @@ function detectPlatform(raw) {
 
   let platform = 'qq';
   if (lower.includes('music.163.com') || lower.includes('163cn.tv')) platform = 'netease';
-  else if (lower.includes('kugou.com')) platform = 'kugou';
   else if (lower.includes('qq.com')) platform = 'qq';
 
   return { platform, id: extractId(text, platform) };
@@ -338,99 +331,11 @@ async function fetchFromNetease(playlistId, cookie) {
   return { title, songs: dedupeSongs(songs) };
 }
 
-/* ---------------------------------- 酷狗音乐 --------------------------------- */
-
-function parseKugouTrack(item) {
-  if (!item) return null;
-
-  let name = String(item.songname || '').trim();
-  let artist = String(item.singername || '').trim();
-  const filename = String(item.filename || '').trim();
-
-  if (!name && filename) {
-    const idx = filename.indexOf(' - ');
-    if (idx > 0) {
-      const left = filename.slice(0, idx).trim();
-      const right = filename.slice(idx + 3).trim();
-      if (!artist) artist = left;
-      name = right;
-    } else {
-      name = filename;
-    }
-  }
-
-  if (!name) return null;
-
-  const hash = String(item.hash || '').trim();
-
-  return {
-    name,
-    artist,
-    album: String(item.album_name || item.remark || '').trim(),
-    duration: formatDuration(item.duration),
-    url: hash ? `https://www.kugou.com/song/#hash=${hash}` : '',
-  };
-}
-
-async function fetchFromKugou(playlistId, cookie) {
-  const headers = {
-    'User-Agent': UA,
-    Referer: 'https://www.kugou.com/',
-    ...(cookie ? { Cookie: cookie } : {}),
-  };
-
-  let title = '';
-  try {
-    const r = await fetch(
-      `https://mobilecdn.kugou.com/api/v3/special/detail?specialid=${playlistId}&version=8000`,
-      { headers },
-    );
-    if (r.ok) {
-      const d = await r.json();
-      const info = (d && d.data) || {};
-      title = String(info.specialname || info.special_name || info.name || '').trim();
-    }
-  } catch (_) {
-    /* 标题拿不到不影响导出 */
-  }
-
-  const songs = [];
-  let total = 0;
-
-  for (let page = 1; page <= KG_MAX_PAGES; page += 1) {
-    const r = await fetch(
-      `https://mobilecdn.kugou.com/api/v3/special/song?specialid=${playlistId}` +
-        `&page=${page}&pagesize=${KG_PAGE_SIZE}&version=8000`,
-      { headers },
-    );
-    if (!r.ok) throw new Error(`酷狗接口 HTTP ${r.status}`);
-
-    const d = await r.json();
-    const info = (d && d.data && d.data.info) || [];
-    if (!info.length) break;
-
-    total = Number((d.data && d.data.total) || 0);
-    for (const item of info) {
-      const parsed = parseKugouTrack(item);
-      if (parsed) songs.push(parsed);
-    }
-
-    if (total && songs.length >= total) break;
-    if (info.length < KG_PAGE_SIZE) break;
-  }
-
-  if (!songs.length) {
-    throw new Error('酷狗未取到歌曲：目前只支持 specialid 形式的公开歌单，请确认链接/ID。');
-  }
-  return { title, songs: dedupeSongs(songs) };
-}
-
 /* ----------------------------------- 入口 ----------------------------------- */
 
 const FETCHERS = {
   qq: fetchFromQQ,
   netease: fetchFromNetease,
-  kugou: fetchFromKugou,
 };
 
 async function handleFetch(body) {
@@ -485,9 +390,8 @@ export default {
       return jsonResponse({
         ok: true,
         service: 'qqmusic-export-proxy',
-        platforms: ['qq', 'netease', 'kugou'],
-        usage:
-          'POST /api/fetch  {"url":"<歌单ID或链接>","platform":"qq|netease|kugou","cookie":"<可选>"}',
+        platforms: ['qq', 'netease'],
+        usage: 'POST /api/fetch  {"url":"<歌单ID或链接>","platform":"qq|netease","cookie":"<可选>"}',
       });
     }
 
