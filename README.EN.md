@@ -97,9 +97,6 @@ py core/qqmusic_export.py
 
 - **Private or copyright-restricted playlists require a Cookie.** Without logging in you may get only part of the tracks, or a failure; enter the Cookie from your browser session under "+ Advanced Settings" and try again.
 
-- **The web edition depends on a CORS proxy.** The `docs/` edition requires `qq_music_proxy_worker.js` to be deployed to Cloudflare Workers (free tier: 100,000 requests per day), otherwise parsing fails; the local Python editions (`desktop/`, `core/`) need no proxy.
-
-- **The upstream APIs have no official documentation and may stop working at any time.** Endpoints can change after QQ Music or NetEase redesign their sites; error messages include the HTTP status code to help with troubleshooting.
 
 - **Excel export depends on an external CDN.** SheetJS is loaded from `cdn.sheetjs.com`; on restricted networks you will see "failed to load the export library" — export TXT instead.
 
