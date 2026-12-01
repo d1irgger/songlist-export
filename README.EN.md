@@ -1,10 +1,8 @@
-
-## `README.EN.md`（English）
-
-```markdown
 # QQMusic Export
 
-**Break the playlist limits on QQ Music & NetEase — export full playlists to Excel & TXT for seamless migration**
+**Break the 10–100 track web limit — export full QQ Music & NetEase playlists to Excel or TXT for seamless migration**
+
+> NetEase support is available in the `docs/` web app only. `desktop/` and `core/` are early debug builds and support QQ Music only.
 
 <p align="center">
   <a href="https://d1irgger.github.io/qqmusic-export/">
@@ -33,17 +31,17 @@
 
 > **Why QQMusic Export?**
 >
-> QQ Music's web interface truncates playlists to the first **10–100 tracks** and prompts users to install the native client. **QQMusic Export** queries the underlying paginated metadata endpoints directly, retrieving complete playlists without client installation.
+> QQ Music's web interface only renders the first **10–100 tracks** of a playlist and pushes you to install the desktop client to see the rest. **QQMusic Export** queries the underlying paginated metadata endpoints directly, so you get the full list without installing anything.
 
-- **Two Platforms (web edition only)** — Parse playlists from QQ Music and NetEase (share links, web URLs, or bare IDs). The platform is auto-detected; `netease:ID` also works. This is implemented **only** in the `docs/` web app.
+- **Two platforms (web edition only)** — Parse playlists from QQ Music and NetEase using share links, web URLs, or bare IDs. The platform is detected automatically, and `netease:ID` is also accepted. This is implemented only in the `docs/` web app.
 
-- **Zero-Install Live Web App** — Hosted on GitHub Pages at [https://d1irgger.github.io/qqmusic-export/](https://d1irgger.github.io/qqmusic-export/). Works out of the box in any modern desktop or mobile browser.
+- **Zero-install live web app** — Hosted on GitHub Pages at [https://d1irgger.github.io/qqmusic-export/](https://d1irgger.github.io/qqmusic-export/). Works out of the box in any modern desktop or mobile browser.
 
-- **Dual-Format Export** — Generate styled **Excel (`.xlsx`)** spreadsheets (Title, Artist, Album, Duration, Link) or **TXT (`.txt`)** files formatted identically to [GoMusic](https://github.com/Bistutu/GoMusic) (`Title - Artist`, one track per line, no headers or line numbers).
+- **Dual-format export** — Generate a styled **Excel (`.xlsx`)** sheet (title, artist, album, duration, song link) or a **TXT (`.txt`)** file formatted identically to [GoMusic](https://github.com/Bistutu/GoMusic): one `Title - Artist` per line, no header, no line numbers.
 
-- **Bilingual UI & Instant Filtering** — Auto-detects browser locale with a one-click **中文 / EN** toggle and real-time search across track titles, artists, and albums.
+- **Bilingual UI & instant filtering** — Auto-detects the browser locale with a one-click **中文 / EN** toggle, plus real-time search across track titles, artists, and albums.
 
-- **Three Editions in One Repo** — Choose between the static web app (`docs/`), modern Python + WebView desktop shell (`desktop/`), or lightweight Tkinter/CLI script (`core/`).
+- **Three editions in one repo** — The `docs/` web app is the actively maintained edition; `desktop/` and `core/` are early debug builds kept for reference.
 
 ---
 
@@ -51,37 +49,37 @@
 
 Open the live web app: **[https://d1irgger.github.io/qqmusic-export/](https://d1irgger.github.io/qqmusic-export/)**
 
-1. **Select Language**: Switch between **中文 / EN** anytime in the top-right corner.
+1. **Select language**: Switch between **中文 / EN** anytime in the top-right corner.
 
-2. **Fetch Playlist**: Paste a QQ Music or NetEase playlist URL (mobile share link, web URL, or ID; private playlists may need a Cookie) and click **Fetch Playlist**.
+2. **Fetch the playlist**: Paste a QQ Music or NetEase playlist link (share link, web URL, or numeric ID). For private playlists, add a Cookie under **+ Advanced Settings**. Then click **Fetch Playlist**.
 
-3. **Preview & Export**: Filter or review your tracks, then click **Export Excel (.xlsx)** or **Export TXT (.txt)** (`Title - Artist` per line).
+3. **Preview & export**: Filter or review the tracks, then click **Export Excel (.xlsx)** or **Export TXT (.txt)** (`Title - Artist` per line).
 
-4. **Migrate Platforms**: Open [TuneMyMusic](https://www.tunemymusic.com/) or [Spotlistr](https://www.spotlistr.com/), choose **Text** as the source, paste the `.txt` contents, select **Apple Music**, **YouTube Music**, or **Spotify** as the destination, and confirm the transfer.
+4. **Migrate to another platform**: Open [TuneMyMusic](https://www.tunemymusic.com/) or [Spotlistr](https://www.spotlistr.com/), choose **Text** as the source, paste the `.txt` contents, pick **Apple Music**, **YouTube Music**, or **Spotify** as the destination, and confirm the transfer.
 
 ---
 
 ## Repository Architecture
 
-| Folder | Edition | Key Files | Platform support / Use case |
+| Folder | Edition | Key files | Platform support / use case |
 | :--- | :--- | :--- | :--- |
-| [docs/](docs/) | **Web Edition (recommended, actively maintained)** | `index.html`, `qq_music_proxy_worker.js` | **QQ Music + NetEase**; static GitHub Pages frontend + Cloudflare Worker CORS proxy |
-| [desktop/](desktop/) | **Modern Desktop Edition (early debug build)** | `qqmusic_export_app.py` | **QQ Music only**; Python backend + Web UI (`pywebview`), runs locally without a proxy |
-| [core/](core/) | **Core Source Edition (early debug build)** | `qqmusic_export.py` | **QQ Music only**; lightweight core script + classic Tkinter GUI + CLI automation |
+| [docs/](docs/) | **Web edition (recommended, actively maintained)** | `index.html`, `qq_music_proxy_worker.js` | **QQ Music + NetEase**; static GitHub Pages front end plus a Cloudflare Worker CORS proxy |
+| [desktop/](desktop/) | **Desktop edition (early debug build)** | `qqmusic_export_app.py` | **QQ Music only**; Python backend with a modern Web UI (`pywebview` window), runs locally without a proxy |
+| [core/](core/) | **Core source edition (early debug build)** | `qqmusic_export.py` | **QQ Music only**; lightweight core script with a classic Tkinter GUI and CLI automation |
 
-> **Note**: NetEase support exists **only in the `docs/` web edition**. `desktop/` and `core/` are early technical debug builds with older code and UI — they support **QQ Music only**. All newer features (multi-platform, bilingual UI, filtering) are developed in the web edition exclusively. Use the live web app if you need NetEase.
+> **Note**: NetEase support exists **only in the `docs/` web edition**. `desktop/` and `core/` are early technical debug builds with older code and UI, and support **QQ Music only**. All newer features (multi-platform parsing, bilingual UI, filtering) are developed in the web edition exclusively.
 
 <details>
-<summary>Expand: Local Python Setup (QQ Music only)</summary>
+<summary>Expand: local Python setup (QQ Music only)</summary>
 
 ```bash
-# 1. Install required dependency
+# 1. Install the required dependency
 py -m pip install openpyxl
 
-# 2. Optional: enable native desktop WebView window for desktop/
+# 2. Optional: enable the native desktop WebView window for desktop/
 py -m pip install pywebview
 
-# 3. Launch the modern desktop edition or core script
+# 3. Launch the desktop edition or the core script
 py desktop/qqmusic_export_app.py
 # or
 py core/qqmusic_export.py
