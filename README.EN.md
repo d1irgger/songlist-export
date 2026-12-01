@@ -1,11 +1,15 @@
-# QQMusic Export
+
+## `README.EN.md`
+
+```markdown
+# Songlist Export
 
 **Break the 10–100 track web limit — export full QQ Music & NetEase playlists to Excel or TXT for seamless migration**
 
 > NetEase support is available in the `docs/` web app only. `desktop/` and `core/` are early debug builds and support QQ Music only.
 
 <p align="center">
-  <a href="https://d1irgger.github.io/qqmusic-export/">
+  <a href="https://d1irgger.github.io/songlist-export/">
     <img src="https://img.shields.io/badge/Live_Web_App-Launch_Now-169856?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Live Web App" />
   </a>
   <a href="LICENSE">
@@ -21,21 +25,21 @@
 </p>
 
 <p align="center">
-  <img src="other/01.png" width="48%" alt="QQMusic Export Preview 1" />
-  <img src="other/02.png" width="48%" alt="QQMusic Export Preview 2" />
+  <img src="other/01.png" width="48%" alt="Songlist Export Preview 1" />
+  <img src="other/02.png" width="48%" alt="Songlist Export Preview 2" />
 </p>
 
 ---
 
 ## Overview & Highlights
 
-> **Why QQMusic Export?**
+> **Why Songlist Export?**
 >
-> QQ Music's web interface only renders the first **10–100 tracks** of a playlist and pushes you to install the desktop client to see the rest. **QQMusic Export** queries the underlying paginated metadata endpoints directly, so you get the full list without installing anything.
+> QQ Music's web interface only renders the first **10–100 tracks** of a playlist and pushes you to install the desktop client to see the rest. **Songlist Export** queries the underlying paginated metadata endpoints directly, so you get the full list without installing anything.
 
 - **Two platforms (web edition only)** — Parse playlists from QQ Music and NetEase using share links, web URLs, or bare IDs. The platform is detected automatically, and `netease:ID` is also accepted. This is implemented only in the `docs/` web app.
 
-- **Zero-install live web app** — Hosted on GitHub Pages at [https://d1irgger.github.io/qqmusic-export/](https://d1irgger.github.io/qqmusic-export/). Works out of the box in any modern desktop or mobile browser.
+- **Zero-install live web app** — Hosted on GitHub Pages at [https://d1irgger.github.io/songlist-export/](https://d1irgger.github.io/songlist-export/). Works out of the box in any modern desktop or mobile browser.
 
 - **Dual-format export** — Generate a styled **Excel (`.xlsx`)** sheet (title, artist, album, duration, song link) or a **TXT (`.txt`)** file formatted identically to [GoMusic](https://github.com/Bistutu/GoMusic): one `Title - Artist` per line, no header, no line numbers.
 
@@ -47,7 +51,7 @@
 
 ## Quick Start (Web App — Recommended)
 
-Open the live web app: **[https://d1irgger.github.io/qqmusic-export/](https://d1irgger.github.io/qqmusic-export/)**
+Open the live web app: **[https://d1irgger.github.io/songlist-export/](https://d1irgger.github.io/songlist-export/)**
 
 1. **Select language**: Switch between **中文 / EN** anytime in the top-right corner.
 
