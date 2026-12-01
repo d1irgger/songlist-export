@@ -1,9 +1,11 @@
-# QQMusic Export
+# Songlist Export
 
 **突破 QQ 音乐 / 网易云音乐网页端歌单展示限制，一键导出完整歌单并迁移至主流流媒体平台**
 
+> 网易云音乐支持仅在网页版（`docs/`）提供；`desktop/` 与 `core/` 为早期的技术调试版本，仅支持 QQ 音乐。
+
 <p align="center">
-  <a href="https://d1irgger.github.io/qqmusic-export/">
+  <a href="https://d1irgger.github.io/songlist-export/">
     <img src="https://img.shields.io/badge/Live_Web_App-%E5%9C%A8%E7%BA%BF%E7%AB%8B%E5%8D%B3%E4%BD%BF%E7%94%A8-169856?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Live Web App" />
   </a>
   <a href="LICENSE">
@@ -19,33 +21,33 @@
 </p>
 
 <p align="center">
-  <img src="other/01.png" width="48%" alt="QQMusic Export 界面预览 1" />
-  <img src="other/02.png" width="48%" alt="QQMusic Export 界面预览 2" />
+  <img src="other/01.png" width="48%" alt="Songlist Export 界面预览 1" />
+  <img src="other/02.png" width="48%" alt="Songlist Export 界面预览 2" />
 </p>
 
 ---
 
 ## 核心特性
 
-> **为什么需要 QQMusic Export？**
+> **为什么需要 Songlist Export？**
 >
 > QQ 音乐网页端默认仅渲染歌单前 **10–100 首**曲目，并强制引导下载客户端查看完整列表。本项目通过直连底层分页元数据接口，无需安装客户端即可完整拉取数百首乃至上千首长歌单明细。
 
 - **双平台解析（仅网页版）** — 支持 QQ 音乐与网易云音乐的歌单链接（手机分享链接、网页链接或歌单 ID 均可），自动识别平台，也支持 `netease:ID` 这类显式写法。该能力只在 `docs/` 网页版实现。
 
-- **在线即用，零门槛访问** — 优先推荐使用托管于 GitHub Pages 的纯静态网页版：[https://d1irgger.github.io/qqmusic-export/](https://d1irgger.github.io/qqmusic-export/)，桌面与移动端浏览器打开即用。
+- **在线即用，零门槛访问** — 优先推荐使用托管于 GitHub Pages 的纯静态网页版：[https://d1irgger.github.io/songlist-export/](https://d1irgger.github.io/songlist-export/)，桌面与移动端浏览器打开即用。
 
 - **双格式导出，无缝跨平台迁移** — 支持导出结构化 **Excel (`.xlsx`)**（含歌名、歌手、专辑、时长与歌曲链接），以及与 [GoMusic](https://github.com/Bistutu/GoMusic) 规范兼容的 **TXT (`.txt`)**（无表头、无序号，每行 `歌名 - 歌手`）。
 
 - **实时筛选与双语界面** — 自动适配浏览器语言，支持右上角一键切换 **中文 / EN**，并支持按歌名、歌手、专辑即时检索。
 
-- **三端统一架构** — 同时提供纯静态网页版（`docs/`）、现代化桌面套壳版（`desktop/`）与核心源码/命令行版（`core/`）。
+- **三端同仓库** — 网页版（`docs/`）是持续维护的主版本；`desktop/` 与 `core/` 是早期技术调试版本（仅支持 QQ 音乐），保留作参考。
 
 ---
 
 ## 在线使用（推荐）
 
-访问在线应用：**[https://d1irgger.github.io/qqmusic-export/](https://d1irgger.github.io/qqmusic-export/)**
+访问在线应用：**[https://d1irgger.github.io/songlist-export/](https://d1irgger.github.io/songlist-export/)**
 
 1. **切换语言**：打开网页后，可在右上角随时切换 **中文 / EN**。
 
