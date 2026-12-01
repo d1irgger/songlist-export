@@ -6,9 +6,15 @@
 
 
 
-> 🚀 **在线网页版（推荐免安装使用）**：[https://d1irgger.github.io/qqmusic-export/](https://d1irgger.github.io/qqmusic-export/)  
+[](https://d1irgger.github.io/qqmusic-export/)
 
-> **简体中文** · [English](README.EN.md) · [MIT License](https://www.google.com/search?q=LICENSE)
+[MIT License](https://www.google.com/search?q=LICENSE)
+
+[](https://www.python.org/)
+
+
+
+**简体中文** · [English](README.EN.md)
 
 
 
@@ -40,8 +46,6 @@
 
 - **实时筛选与双语界面** — 自动适配浏览器语言，支持右上角一键切换 **中文 / EN**，并支持按歌名、歌手、专辑即时检索。
 
-- **三端统一架构** — 同时提供纯静态网页版（`docs/`）、现代化桌面套壳版（`desktop/`）与核心源码/命令行版（`core/`）。
-
 
 
 ---
@@ -63,56 +67,6 @@
 3. **预览与导出**：预览或筛选曲目后，点击 **导出 Excel (.xlsx)** 或 **导出 TXT (.txt)**（每行 `歌名 - 歌手`，可直接用于歌单迁移）。
 
 4. **跨平台迁移**：打开 [TuneMyMusic](https://www.tunemymusic.com/) 或 [Spotlistr](https://www.spotlistr.com/)，选择 **“文本（Text）”** 作为歌单来源，粘贴 `.txt` 文件内容，再选择 **Apple Music**、**YouTube Music** 或 **Spotify** 作为目标平台，确认迁移即可。
-
-
-
----
-
-
-
-## 版本架构与本地运行
-
-
-
-| 目录 | 版本定位 | 核心文件 | 适用场景 |
-
-| :--- | :--- | :--- | :--- |
-
-| [docs/](https://www.google.com/search?q=docs/) | **网页部署版（推荐）** | `index.html`、`qq_music_proxy_worker.js` | GitHub Pages 纯静态前端 + Cloudflare Worker 代理，免安装即用 |
-
-| [desktop/](https://www.google.com/search?q=desktop/) | **现代化界面版** | `qqmusic_export_app.py` | Python 后端 + 现代化 Web UI（支持 `pywebview` 独立桌面窗口） |
-
-| [core/](https://www.google.com/search?q=core/) | **核心源代码版** | `qqmusic_export.py` | 轻量核心源码 + Tkinter 经典桌面界面 + 命令行自动化 |
-
-
-
-**本地 Python 运行指令：**
-
-
-
-```bash
-
-# 1. 安装核心依赖
-
-py -m pip install openpyxl
-
-
-
-# 2. 可选：安装 pywebview 以启用独立桌面套壳窗口（desktop/ 版本）
-
-py -m pip install pywebview
-
-
-
-# 3. 启动现代化界面版或核心源代码版
-
-py desktop/qqmusic_export_app.py
-
-# 或
-
-py core/qqmusic_export.py
-
-```
 
 
 
