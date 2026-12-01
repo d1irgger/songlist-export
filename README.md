@@ -6,25 +6,17 @@
 
 
 
-[](https://d1irgger.github.io/qqmusic-export/)
+> 🚀 **在线网页版（推荐免安装使用）**：[https://d1irgger.github.io/qqmusic-export/](https://d1irgger.github.io/qqmusic-export/)  
 
-[MIT License](https://www.google.com/search?q=LICENSE)
-
-[](https://www.python.org/)
+> **简体中文** · [English](README.EN.md) · [MIT License](https://www.google.com/search?q=LICENSE)
 
 
 
-**简体中文** · [English](README.EN.md)
+| 界面预览 1 | 界面预览 2 |
 
+| :---: | :---: |
 
-
-&lt;p align=&quot;center&quot;&gt;
-
-  &lt;img src=&quot;other/01.png&quot; width=&quot;48%&quot; alt=&quot;QQMusic Export 界面预览 1&quot; /&gt;
-
-  &lt;img src=&quot;other/02.png&quot; width=&quot;48%&quot; alt=&quot;QQMusic Export 界面预览 2&quot; /&gt;
-
-&lt;/p&gt;
+|  |  |
 
 
 
@@ -94,9 +86,7 @@
 
 
 
-&lt;details&gt;
-
-&lt;summary&gt;展开查看：本地 Python 环境运行指令&lt;/summary&gt;
+**本地 Python 运行指令：**
 
 
 
@@ -123,10 +113,6 @@ py desktop/qqmusic_export_app.py
 py core/qqmusic_export.py
 
 ```
-
-
-
-&lt;/details&gt;
 
 
 
