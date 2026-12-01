@@ -35,7 +35,11 @@
 
 - **双平台解析（仅网页版）** — 支持 QQ 音乐与网易云音乐的歌单链接（手机分享链接、网页链接或歌单 ID 均可），自动识别平台，也支持 `netease:ID` 这类显式写法。该能力只在 `docs/` 网页版实现。
 
-- **在线即用，零门槛访问** — 优先推荐使用托管于 GitHub Pages 的纯静态网页版：[https://d1irgger.github.io/songlist-export/](https://d1irgger.github.io/songlist-export/)，桌面与移动端浏览器打开即用。
+## 在线使用（推荐）
+
+> **提示**：为规避不必要的法律风险及接口访问限制，CN用户请使用网络代理后访问。
+
+访问在线应用：**[https://d1irgger.github.io/songlist-export/](https://d1irgger.github.io/songlist-export/)**
 
 - **双格式导出，无缝跨平台迁移** — 支持导出结构化 **Excel (`.xlsx`)**（含歌名、歌手、专辑、时长与歌曲链接），以及与 [GoMusic](https://github.com/Bistutu/GoMusic) 规范兼容的 **TXT (`.txt`)**（无表头、无序号，每行 `歌名 - 歌手`）。
 
