@@ -83,3 +83,36 @@ py -m pip install pywebview
 py desktop/qqmusic_export_app.py
 # or
 py core/qqmusic_export.py
+```
+
+</details>
+
+---
+
+## Known Limitations
+
+- **Only two platforms, and NetEase is web edition only.** `docs/` supports QQ Music + NetEase; `desktop/` and `core/` are early technical debug builds that support QQ Music only. Kugou has been removed because provider-side issues make its links impossible to parse reliably; Spotify and Apple Music are not integrated because they require OAuth authorization, which cannot be placed in a purely static web page.
+
+- **The exported track count may be lower than the playlist's actual number of tracks.** QQ Music's classic endpoint truncates very large playlists, and the gateway endpoint pages 50 tracks at a time with a hard cap of 40 pages (about 2000 tracks); NetEase relies on `trackIds` to fetch details in a second pass, so a truncated `trackIds` list also causes missing tracks. The program additionally deduplicates by "title + artist + album", which merges tracks that genuinely repeat in the playlist. After parsing, compare the "N tracks" shown on the page with the total displayed on the playlist page.
+
+- **Private or copyright-restricted playlists require a Cookie.** Without logging in you may get only part of the tracks, or a failure; enter the Cookie from your browser session under "+ Advanced Settings" and try again.
+
+- **The web edition depends on a CORS proxy.** The `docs/` edition requires `qq_music_proxy_worker.js` to be deployed to Cloudflare Workers (free tier: 100,000 requests per day), otherwise parsing fails; the local Python editions (`desktop/`, `core/`) need no proxy.
+
+- **The upstream APIs have no official documentation and may stop working at any time.** Endpoints can change after QQ Music or NetEase redesign their sites; error messages include the HTTP status code to help with troubleshooting.
+
+- **Excel export depends on an external CDN.** SheetJS is loaded from `cdn.sheetjs.com`; on restricted networks you will see "failed to load the export library" — export TXT instead.
+
+- **Text metadata only.** No audio, no song downloads, no DRM handling; exported links are platform web page addresses.
+
+---
+
+## Legal & Copyright Disclaimer
+
+1. **For learning and personal research only** — This project and all source code in the repository are provided only for personal learning, programming technique exchange, and backup or migration of personal public playlist metadata. Any commercial use, large-scale commercial scraping, or for-profit redistribution is strictly prohibited.
+
+2. **No audio and no DRM circumvention** — This tool only parses text metadata from public web pages (titles, artists, albums, durations, etc.). It **does not provide, download, cache, crack, or distribute any copyrighted audio files or DRM-encrypted streaming content**.
+
+3. **Intellectual property** — All song information, album names and platform trademark rights belong to the original rights holders and their respective music platforms.
+
+4. **Compliance is the user's responsibility** — Users must strictly comply with the relevant platform's Terms of Service and local laws and regulations. All legal risks and liabilities arising from improper use or violation of those terms are borne by the user; the project author assumes no joint liability.
